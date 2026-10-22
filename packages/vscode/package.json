@@ -255,6 +255,20 @@
         }
       }
     },
+    "configurationDefaults": {
+      "[george]": {
+        "editor.acceptSuggestionOnEnter": "off",
+        "editor.wordBasedSuggestions": "off"
+      },
+      "[george-classic]": {
+        "editor.acceptSuggestionOnEnter": "off",
+        "editor.wordBasedSuggestions": "off"
+      },
+      "[george-plain]": {
+        "editor.acceptSuggestionOnEnter": "off",
+        "editor.wordBasedSuggestions": "off"
+      }
+    },
     "viewsContainers": {
       "activitybar": [
         {

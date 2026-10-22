@@ -19,6 +19,7 @@ import {
 } from "@george-tools/core";
 import { AssignmentsProvider, FileNode, GroupNode } from "./assignments.js";
 import { toDiagnostics } from "./diagnostics.js";
+import { completionProvider } from "./completions.js";
 
 let output: vscode.OutputChannel;
 let diagnostics: vscode.DiagnosticCollection;
@@ -74,6 +75,7 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand("george.refreshAssignments", () => assignments.refresh()),
     vscode.commands.registerCommand("george.runAll", runAll),
     assignments,
+    vscode.languages.registerCompletionItemProvider(LANGUAGE_IDS, completionProvider, " "),
     vscode.window.onDidChangeActiveTextEditor(updateStatus),
     vscode.workspace.onDidOpenTextDocument((doc) => void applyHighlighting(doc)),
     vscode.workspace.onDidChangeConfiguration((e) => {

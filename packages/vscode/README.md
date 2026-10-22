@@ -6,6 +6,7 @@ Run [george](https://student.cs.uwaterloo.ca/~se212/george/george-docs-1/index.h
 - **The George panel**, behind the G in the Activity Bar, shows your assignment folder: one group per assignment, the last result beside every file, files the course has published that you have not downloaded yet, and buttons to sync new files or check the whole folder.
 - **Log in to the course site** from the panel. Your own Chrome, Edge or Firefox opens for the UWaterloo sign-in, and the session is shared with the [`george` CLI](https://www.npmjs.com/package/george-tools).
 - **Syntax highlighting** with three looks: a calm default, a rule-for-rule port of GeorgeCode, or off.
+- **Completions** for check types after `#check`, rule names after `by` for the proof you are in (ND, TP, ST or PC), and proof keywords like `premise` and `for every`. Tab accepts a suggestion and Enter always starts a new line.
 
 ## The George panel
 
