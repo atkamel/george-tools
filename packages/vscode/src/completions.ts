@@ -13,6 +13,7 @@ const KINDS = {
  */
 export const completionProvider: vscode.CompletionItemProvider = {
   provideCompletionItems(doc, pos) {
+    if (!vscode.workspace.getConfiguration("george").get<boolean>("completions", true)) return undefined;
     const s = suggest(doc.getText(), pos.line, pos.character);
     if (!s) return undefined;
     // Covers all of a multi-word keyword typed so far, like `for ev`.

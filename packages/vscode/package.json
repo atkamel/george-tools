@@ -2,7 +2,7 @@
   "name": "@george-tools/vscode",
   "displayName": "George Tools",
   "description": "Highlighting, running and more for .grg files.",
-  "version": "0.1.1",
+  "version": "0.2.1",
   "publisher": "AdamKamel",
   "private": true,
   "license": "MIT",
@@ -247,6 +247,11 @@
             "No syntax colours. Run George, diagnostics and downloads still work."
           ],
           "description": "How .grg files are coloured. Applies to files as they are opened."
+        },
+        "george.completions": {
+          "type": "boolean",
+          "default": true,
+          "description": "Suggest check types, rule names and proof keywords as you type."
         },
         "george.folder": {
           "type": "string",

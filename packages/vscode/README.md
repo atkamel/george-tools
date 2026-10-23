@@ -35,6 +35,7 @@ Nothing to set up. In a [Live Share](https://marketplace.visualstudio.com/items?
 | Setting | What it does |
 |---|---|
 | `george.highlighting` | `default`, `georgecode` or `off`. See Highlighting above. |
+| `george.completions` | Turn off to stop suggestions for check types, rule names and keywords. |
 | `george.folder` | Subfolder of the workspace that holds the assignments. Empty means the workspace folder itself. |
 | `george.browser` | `auto` tries Chrome, then Edge, then Firefox. Or name one. |
 | `george.browserPath` | Path to a browser executable, when `george.browser` is not enough. |
