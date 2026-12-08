@@ -27,6 +27,8 @@ let status: vscode.StatusBarItem;
 let extensionPath: string;
 let assignments: AssignmentsProvider;
 const lastResult = new Map<string, Feedback>();
+/** Documents in the middle of a manual save. onDidSaveTextDocument does not give the reason, so onWillSaveTextDocument notes it. */
+const manualSaves = new Set<string>();
 
 /**
  * One language id per highlighting mode: a TextMate grammar is bound to a
@@ -83,6 +85,16 @@ export function activate(context: vscode.ExtensionContext): void {
         for (const doc of vscode.workspace.textDocuments) void applyHighlighting(doc);
       }
     }),
+    vscode.workspace.onWillSaveTextDocument((e) => {
+      const key = e.document.uri.toString();
+      if (e.reason === vscode.TextDocumentSaveReason.Manual && isGeorge(e.document)) manualSaves.add(key);
+      else manualSaves.delete(key);
+    }),
+    vscode.workspace.onDidSaveTextDocument((doc) => {
+      // Only saves made by hand: auto-save would send george every pause in typing.
+      if (!manualSaves.delete(doc.uri.toString())) return;
+      if (vscode.workspace.getConfiguration("george").get<boolean>("runOnSave")) void runDocument(doc, false);
+    }),
     vscode.workspace.onDidChangeTextDocument((e) => {
       // The result no longer describes the file once it is edited.
       if (lastResult.delete(e.document.uri.toString())) updateStatus(vscode.window.activeTextEditor);
@@ -104,14 +116,25 @@ async function runGeorge(): Promise<void> {
     void vscode.window.showInformationMessage("Open a .grg file to run george.");
     return;
   }
-  const doc = editor.document;
+  await runDocument(editor.document, true);
+}
+
+/**
+ * Checks one document. With `reveal` false (a run started by saving) the output channel is not
+ * opened, and an error shows in the status bar instead of a pop-up.
+ */
+async function runDocument(doc: vscode.TextDocument, reveal: boolean): Promise<void> {
   const version = doc.version;
 
-  status.text = "$(sync~spin) george";
-  status.show();
-  output.clear();
-  output.appendLine(`Asking george about ${path.basename(doc.fileName)}...`);
-  output.show(true);
+  if (vscode.window.activeTextEditor?.document === doc) {
+    status.text = "$(sync~spin) george";
+    status.show();
+  }
+  if (reveal) {
+    output.clear();
+    output.appendLine(`Asking george about ${path.basename(doc.fileName)}...`);
+    output.show(true);
+  }
 
   try {
     // In a Live Share session this also works on a guest: the document is the
@@ -119,7 +142,7 @@ async function runGeorge(): Promise<void> {
     const raw = await check(doc.getText(), { timeoutMs: timeoutSetting() });
     if (doc.version !== version) {
       // Edited while george was checking it: the reply's lines no longer match the document.
-      output.appendLine("The file was edited before george replied. Run George again.");
+      if (reveal) output.appendLine("The file was edited before george replied. Run George again.");
       updateStatus(vscode.window.activeTextEditor);
       return;
     }
@@ -128,7 +151,12 @@ async function runGeorge(): Promise<void> {
     output.appendLine((err as Error).message);
     lastResult.delete(doc.uri.toString());
     updateStatus(vscode.window.activeTextEditor);
-    void vscode.window.showErrorMessage(`george: ${(err as Error).message}`);
+    if (reveal) {
+      void vscode.window.showErrorMessage(`george: ${(err as Error).message}`);
+    } else if (vscode.window.activeTextEditor?.document === doc) {
+      status.text = "$(warning) george: no reply";
+      status.tooltip = (err as Error).message;
+    }
   }
 }
 

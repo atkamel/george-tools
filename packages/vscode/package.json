@@ -253,6 +253,11 @@
           "default": true,
           "description": "Suggest check types, rule names and proof keywords as you type."
         },
+        "george.runOnSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run George on a .grg file each time you save it. Auto-save does not count."
+        },
         "george.folder": {
           "type": "string",
           "default": "",
