@@ -105,6 +105,7 @@ async function runGeorge(): Promise<void> {
     return;
   }
   const doc = editor.document;
+  const version = doc.version;
 
   status.text = "$(sync~spin) george";
   status.show();
@@ -116,11 +117,17 @@ async function runGeorge(): Promise<void> {
     // In a Live Share session this also works on a guest: the document is the
     // synced text, and Live Share copies the host's diagnostics to guests by itself.
     const raw = await check(doc.getText(), { timeoutMs: timeoutSetting() });
+    if (doc.version !== version) {
+      // Edited while george was checking it: the reply's lines no longer match the document.
+      output.appendLine("The file was edited before george replied. Run George again.");
+      updateStatus(vscode.window.activeTextEditor);
+      return;
+    }
     applyResult(doc.uri, raw);
   } catch (err) {
     output.appendLine((err as Error).message);
     lastResult.delete(doc.uri.toString());
-    updateStatus(editor);
+    updateStatus(vscode.window.activeTextEditor);
     void vscode.window.showErrorMessage(`george: ${(err as Error).message}`);
   }
 }
