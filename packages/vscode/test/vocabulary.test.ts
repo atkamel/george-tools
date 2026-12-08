@@ -50,7 +50,10 @@ describe("rules", () => {
 
   it("offer PC rules after by and ND rules after using", () => {
     const pc = "#check PC\nproc main(x) {\n  assert(true);\n  y := 1;\n  assert(y = 1) by ";
-    expect(at(pc + "§")?.words).toContain("asn");
+    const words = at(pc + "§")?.words;
+    expect(words).toContain("asn");
+    expect(words).toContain("hist_var_intro");
+    expect(words).not.toContain("log_var_intro");
     expect(at(pc + "implied using §")?.words).toContain("and_e");
   });
 

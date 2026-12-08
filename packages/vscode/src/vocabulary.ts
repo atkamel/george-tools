@@ -22,7 +22,7 @@ const ST_RULES = [
   "and_nb", "not_and_br", "or_br", "not_or_nb", "imp_br", "not_imp_nb", "not_not_nb", "iff_br", "not_iff_br",
   "forall_nb", "not_forall_nb", "exists_nb", "not_exists_nb",
 ];
-const PC_RULES = ["asn", "array_asn", "if_then", "if_then_else", "implied", "log_var_intro", "partial_while", "procedure", "magic"];
+const PC_RULES = ["asn", "array_asn", "if_then", "if_then_else", "implied", "hist_var_intro", "partial_while", "procedure", "magic"];
 
 const RULES: Record<string, string[]> = {
   ND: ND_RULES,
