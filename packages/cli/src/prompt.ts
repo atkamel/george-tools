@@ -14,7 +14,7 @@ export async function askUserIds(): Promise<string[]> {
   try {
     for (;;) {
       const answer = await Promise.race([
-        rl.question("WatIAM user id(s) for your group (one or two, comma separated): "),
+        rl.question("WatIAM user id(s) for your group (comma separated): "),
         closed,
       ]);
       try {

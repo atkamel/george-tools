@@ -76,7 +76,7 @@ program
 program
   .command("config")
   .description("Show or set the group's WatIAM user ids, written to every downloaded file as #u.")
-  .option("--users <ids>", "one or two ids, comma separated")
+  .option("--users <ids>", "one or more ids, comma separated")
   .action((opts: { users?: string }) => {
     if (opts.users) {
       const userIds = parseUserIds(opts.users);

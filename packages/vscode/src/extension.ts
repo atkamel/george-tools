@@ -221,7 +221,7 @@ async function loginCommand(): Promise<void> {
 
 async function askUserIds(): Promise<string[]> {
   const answer = await vscode.window.showInputBox({
-    prompt: "WatIAM user id(s) for your group, one or two, comma separated. Written to every file as #u.",
+    prompt: "WatIAM user id(s) for your group, comma separated. Written to every file as #u.",
     placeHolder: "id1,id2",
     validateInput: (v) => {
       try {
