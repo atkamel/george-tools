@@ -30,17 +30,17 @@ export function saveConfig(config: Config): void {
 
 const USER_ID_RE = /^[a-zA-Z0-9_]+$/;
 
-/** Accepts "id1,id2" or "id1 id2"; rejects anything george would not. */
+/** Accepts "id1,id2,id3" or "id1 id2 id3"; drops repeats and rejects anything george would not. */
 export function parseUserIds(input: string): string[] {
   const ids = input
     .split(/[\s,]+/)
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
-  if (ids.length === 0 || ids.length > 2) {
-    throw new Error("Enter one or two WatIAM user ids.");
+  if (ids.length === 0) {
+    throw new Error("Enter at least one WatIAM user id.");
   }
   for (const id of ids) {
     if (!USER_ID_RE.test(id)) throw new Error(`"${id}" is not a valid user id.`);
   }
-  return ids;
+  return [...new Set(ids)];
 }

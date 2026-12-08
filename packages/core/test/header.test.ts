@@ -21,9 +21,16 @@ describe("parseUserIds", () => {
     expect(parseUserIds("abc def")).toEqual(["abc", "def"]);
     expect(parseUserIds("abc")).toEqual(["abc"]);
   });
+  it("accepts a group of any size", () => {
+    expect(parseUserIds("abc,def,ghi")).toEqual(["abc", "def", "ghi"]);
+    expect(parseUserIds("abc def ghi jkl")).toEqual(["abc", "def", "ghi", "jkl"]);
+  });
+  it("drops repeated ids", () => {
+    expect(parseUserIds("abc, def, abc")).toEqual(["abc", "def"]);
+  });
   it("rejects bad input", () => {
     expect(() => parseUserIds("")).toThrow();
-    expect(() => parseUserIds("a,b,c")).toThrow();
+    expect(() => parseUserIds(" , ")).toThrow();
     expect(() => parseUserIds("a-b")).toThrow();
   });
 });
