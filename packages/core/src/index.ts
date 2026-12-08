@@ -51,4 +51,5 @@ export {
   type DownloadAllOptions,
   type DownloadReport,
 } from "./files.js";
+export { findGrgFiles } from "./walk.js";
 export { init, ensureSession, ensureConfig, type InitOptions } from "./init.js";
