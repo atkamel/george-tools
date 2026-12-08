@@ -27,6 +27,8 @@ george check a01.grg   # send a file (or a folder) to george
 
 `check` exits 0 when everything passed, 1 when something failed, 2 when george is unreachable or you are not logged in.
 
+`george check --watch <paths...>` checks once, then checks a file again each time you save it, until Ctrl+C. After the first check an error is printed and it keeps watching. Files created later are not picked up, and it cannot be combined with `--json`.
+
 Version control is up to you: make a private repo, run `george init` inside it, commit.
 
 ### Logging in

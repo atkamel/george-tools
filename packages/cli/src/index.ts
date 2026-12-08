@@ -24,8 +24,10 @@ import {
   NoBrowserError,
   LoginCancelledError,
   type BrowserName,
+  type Feedback,
 } from "@george-tools/core";
 import { askUserIds } from "./prompt.js";
+import { oneAtATime, watchFiles } from "./watch.js";
 import { bold, colourReply, colourSummary, dim, green, red, yellow } from "./format.js";
 
 const EXIT_FAIL = 1;
@@ -115,9 +117,15 @@ program
   .option("--json", "print the parsed feedback as JSON")
   .option("--quiet", "print one line per question instead of the full reply")
   .option("--timeout <ms>", "give up after this many milliseconds", (v) => Number.parseInt(v, 10))
-  .action(async (paths: string[], opts: { json?: boolean; quiet?: boolean; timeout?: number }) => {
+  .option("--watch", "keep running and check each file again when it is saved")
+  .action(async (paths: string[], opts: { json?: boolean; quiet?: boolean; timeout?: number; watch?: boolean }) => {
+    if (opts.watch && opts.json) fail("--watch cannot be combined with --json.", EXIT_FAIL);
     const files = await expandPaths(paths);
     if (files.length === 0) fail("No .grg files found.", EXIT_FAIL);
+    // Watching starts before the first pass, so a save made during it is checked when the pass is done.
+    const savedEarly = new Set<string>();
+    let recheckSaved: ((file: string) => void) | undefined;
+    if (opts.watch) watchFiles(files, (file) => (recheckSaved ? recheckSaved(file) : savedEarly.add(file)));
     let allOk = true;
     const results: Record<string, unknown> = {};
     for (const file of files) {
@@ -136,11 +144,16 @@ program
         continue;
       }
       if (files.length > 1 || opts.quiet) console.log(bold(file));
-      console.log(opts.quiet ? colourSummary(fb) : colourReply(raw).trimEnd());
+      printFeedback(raw, fb, opts.quiet);
       if (!opts.quiet && files.length > 1) console.log();
     }
     if (opts.json) console.log(JSON.stringify(files.length === 1 ? results[files[0]] : results, null, 2));
     process.exitCode = allOk ? 0 : EXIT_FAIL;
+    if (opts.watch) {
+      console.log(dim("\nWatching for saves. Ctrl+C to stop."));
+      recheckSaved = oneAtATime((file) => recheck(file, opts));
+      savedEarly.forEach(recheckSaved);
+    }
   });
 
 program
@@ -183,6 +196,21 @@ function summaryLine(written: number, skipped: number): string {
 function fail(message: string, code: number): never {
   console.error(red(message));
   process.exit(code);
+}
+
+/** `check --watch`: checks a saved file again. An error is printed, so the next save gets another try. */
+async function recheck(file: string, opts: { quiet?: boolean; timeout?: number }): Promise<void> {
+  console.log(`\n${dim(new Date().toLocaleTimeString())} ${bold(file)}`);
+  try {
+    const raw = await check(await readGrg(file), { timeoutMs: opts.timeout });
+    printFeedback(raw, parseFeedback(raw), opts.quiet);
+  } catch (err) {
+    console.log(red((err as Error).message));
+  }
+}
+
+function printFeedback(raw: string, fb: Feedback, quiet?: boolean): void {
+  console.log(quiet ? colourSummary(fb) : colourReply(raw).trimEnd());
 }
 
 async function expandPaths(paths: string[]): Promise<string[]> {

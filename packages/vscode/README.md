@@ -36,6 +36,7 @@ Nothing to set up. In a [Live Share](https://marketplace.visualstudio.com/items?
 |---|---|
 | `george.highlighting` | `default`, `georgecode` or `off`. See Highlighting above. |
 | `george.completions` | Turn off to stop suggestions for check types, rule names and keywords. |
+| `george.runOnSave` | Turn on to run George each time you save a `.grg` file. The output channel stays closed. Auto-save does not count. If george cannot be reached, the status bar says so. |
 | `george.folder` | Subfolder of the workspace that holds the assignments. Empty means the workspace folder itself. |
 | `george.browser` | `auto` tries Chrome, then Edge, then Firefox. Or name one. |
 | `george.browserPath` | Path to a browser executable, when `george.browser` is not enough. |
