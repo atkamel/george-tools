@@ -1,4 +1,4 @@
-import { readdir, stat } from "node:fs/promises";
+import { stat } from "node:fs/promises";
 import path from "node:path";
 import { Command } from "commander";
 import {
@@ -16,6 +16,7 @@ import {
   isBrowserName,
   BROWSERS,
   downloadAll,
+  findGrgFiles,
   init,
   ensureSession,
   ensureConfig,
@@ -111,7 +112,7 @@ program
 
 program
   .command("check <paths...>")
-  .description("Send .grg files (or every .grg in a directory) to george and print the feedback.")
+  .description("Send .grg files (or every .grg under a directory) to george and print the feedback.")
   .option("--json", "print the parsed feedback as JSON")
   .option("--quiet", "print one line per question instead of the full reply")
   .option("--timeout <ms>", "give up after this many milliseconds", (v) => Number.parseInt(v, 10))
@@ -191,8 +192,7 @@ async function expandPaths(paths: string[]): Promise<string[]> {
     const s = await stat(p).catch(() => null);
     if (!s) fail(`No such file: ${p}`, EXIT_FAIL);
     if (s.isDirectory()) {
-      const entries = (await readdir(p)).filter((f) => f.endsWith(".grg")).sort();
-      out.push(...entries.map((f) => path.join(p, f)));
+      out.push(...(await findGrgFiles(p)));
     } else {
       out.push(p);
     }

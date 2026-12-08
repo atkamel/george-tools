@@ -13,7 +13,8 @@ Tools for [george](https://student.cs.uwaterloo.ca/~se212/george/george-docs-1/i
 
 ```
 george init            # log in, save your group's user ids, download everything
-george check a01.grg   # send a file (or a folder) to george
+george check a01.grg   # send a file to george
+george check .         # or every .grg in a folder and its subfolders
 ```
 
 | Command | What it does |
@@ -22,7 +23,7 @@ george check a01.grg   # send a file (or a folder) to george
 | `george login` | Sign in to the course site in a browser window and save the session. |
 | `george config --users id1,id2` | The WatIAM ids written to every downloaded file as `#u`. |
 | `george download [a01]` | Download new assignment and homework files into `Assignment N/` and `Homework/`. Never overwrites. |
-| `george check <paths...>` | Print george's feedback. `--quiet` for one line per question, `--json` for the parsed result. |
+| `george check <paths...>` | Print george's feedback. A folder means every `.grg` under it, skipping dot-folders and `node_modules`. `--quiet` for one line per question, `--json` for the parsed result. |
 | `george logout` | Forget the saved session. |
 
 `check` exits 0 when everything passed, 1 when something failed, 2 when george is unreachable or you are not logged in.
